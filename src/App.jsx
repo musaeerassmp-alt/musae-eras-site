@@ -1852,7 +1852,7 @@ const LoginPage = () => {
 const AdminPanel = ({ user, isAdmin, loadingAdmin }) => {
   const [activeTab, setActiveTab] = useState('lores')
   const [selectedLoreStatus, setSelectedLoreStatus] = useState('PENDENTE')
-  const [loreNickSearch, setLoreNickSearch] = useState('')
+  const [loreSearch, setLoreSearch] = useState('')
   const [lores, setLores] = useState([])
   const [admins, setAdmins] = useState([])
   const [newAdminName, setNewAdminName] = useState('')
@@ -1880,10 +1880,13 @@ const AdminPanel = ({ user, isAdmin, loadingAdmin }) => {
   }
   const selectedLoreList = ADMIN_LORE_LISTS.find(list => list.status === selectedLoreStatus) || ADMIN_LORE_LISTS[0]
   const visibleLores = loresByStatus[selectedLoreList.status]
-  const normalizedNickSearch = loreNickSearch.trim().toLowerCase()
-  const filteredLores = visibleLores.filter(lore =>
-    (lore.nick || '').toLowerCase().includes(normalizedNickSearch)
-  )
+  const normalizedLoreSearch = loreSearch.trim().toLowerCase()
+  const filteredLores = visibleLores.filter(lore => {
+    const characterName = (lore.nome || '').toLowerCase()
+    const playerNick = (lore.nick || '').toLowerCase()
+
+    return characterName.includes(normalizedLoreSearch) || playerNick.includes(normalizedLoreSearch)
+  })
 
   const fetchAllLores = useCallback(async () => {
     const { data, error } = await supabase.from('lores').select('*').order('created_at', { ascending: false })
@@ -2206,16 +2209,16 @@ const AdminPanel = ({ user, isAdmin, loadingAdmin }) => {
                     <Search size={18} aria-hidden="true" />
                     <input
                       type="search"
-                      aria-label="Buscar lores por Nick do Minecraft"
-                      placeholder="Buscar por Nick do Minecraft..."
-                      value={loreNickSearch}
-                      onChange={e => setLoreNickSearch(e.target.value)}
+                      aria-label="Buscar lores pelo nome do personagem ou Nick do jogador"
+                      placeholder="Buscar pelo personagem ou Nick do jogador..."
+                      value={loreSearch}
+                      onChange={e => setLoreSearch(e.target.value)}
                     />
                   </label>
                   <div className="admin-grid">
                     {filteredLores.length === 0 ? (
-                      normalizedNickSearch ? (
-                        <p className="no-lores-message">Nenhuma lore encontrada com esse Nick.</p>
+                      normalizedLoreSearch ? (
+                        <p className="no-lores-message">Nenhuma lore encontrada com esse personagem ou Nick do jogador.</p>
                       ) : (
                         <p className="no-lores-message">{selectedLoreList.emptyMessage}</p>
                       )
