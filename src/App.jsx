@@ -1852,6 +1852,7 @@ const LoginPage = () => {
 const AdminPanel = ({ user, isAdmin, loadingAdmin }) => {
   const [activeTab, setActiveTab] = useState('lores')
   const [selectedLoreStatus, setSelectedLoreStatus] = useState('PENDENTE')
+  const [loreNickSearch, setLoreNickSearch] = useState('')
   const [lores, setLores] = useState([])
   const [admins, setAdmins] = useState([])
   const [newAdminName, setNewAdminName] = useState('')
@@ -1879,6 +1880,10 @@ const AdminPanel = ({ user, isAdmin, loadingAdmin }) => {
   }
   const selectedLoreList = ADMIN_LORE_LISTS.find(list => list.status === selectedLoreStatus) || ADMIN_LORE_LISTS[0]
   const visibleLores = loresByStatus[selectedLoreList.status]
+  const normalizedNickSearch = loreNickSearch.trim().toLowerCase()
+  const filteredLores = visibleLores.filter(lore =>
+    (lore.nick || '').toLowerCase().includes(normalizedNickSearch)
+  )
 
   const fetchAllLores = useCallback(async () => {
     const { data, error } = await supabase.from('lores').select('*').order('created_at', { ascending: false })
@@ -2197,11 +2202,25 @@ const AdminPanel = ({ user, isAdmin, loadingAdmin }) => {
 
                 <div className="lore-column lore-column--selected">
                   <h2>{selectedLoreList.label}</h2>
+                  <label className="admin-lore-search">
+                    <Search size={18} aria-hidden="true" />
+                    <input
+                      type="search"
+                      aria-label="Buscar lores por Nick do Minecraft"
+                      placeholder="Buscar por Nick do Minecraft..."
+                      value={loreNickSearch}
+                      onChange={e => setLoreNickSearch(e.target.value)}
+                    />
+                  </label>
                   <div className="admin-grid">
-                    {visibleLores.length === 0 ? (
-                      <p className="no-lores-message">{selectedLoreList.emptyMessage}</p>
+                    {filteredLores.length === 0 ? (
+                      normalizedNickSearch ? (
+                        <p className="no-lores-message">Nenhuma lore encontrada com esse Nick.</p>
+                      ) : (
+                        <p className="no-lores-message">{selectedLoreList.emptyMessage}</p>
+                      )
                     ) : (
-                      visibleLores.map(l => (
+                      filteredLores.map(l => (
                         <AdminLoreCard
                           key={l.id}
                           lore={l}
